@@ -1,0 +1,24 @@
+# Lean / Lake build outputs
+.lake/
+build/
+*.olean
+*.ilean
+*.trace
+*.c
+*.o
+
+# Logs & temporary replay dirs
+*.log
+.replay.*/
+
+# Compiled C++ verifier binaries
+cert20
+cert28
+verify/cert20
+verify/cert28
+*.out
+
+# Python / OS noise
+__pycache__/
+*.pyc
+.DS_Store

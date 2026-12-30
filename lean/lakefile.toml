@@ -1,0 +1,7 @@
+name = "lean_l2chi3"
+version = "0.1.0"
+defaultTargets = ["L2Chi3"]
+
+[[lean_lib]]
+name = "L2Chi3"
+roots = ["Trial28", "LogTable", "Coefficients", "ArithmeticBound", "ChebotarevWitness83", "EnergyCertificate", "MeasureTheorem", "L2Chi3", "AxiomAudit"]
