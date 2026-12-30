@@ -1,0 +1,31 @@
+=== ATTACK #2: INDEPENDENT PIECEWISE RATIONAL INTEGRAL FOR LAMBDA_3 ===
+  Constructed 853 exact breakpoints on [1/2, 99/2]
+  [PASS] 5-point exact linearity verified on ALL 852 open intervals (ZERO missed breakpoints!)
+  Old gain integral on [1/2, 99/2]:      90 = 90.000000000000
+  Joint gain integral on [1/2, 99/2]:    29219373094602455322477975028200595240708777471449172382329757/229116351797473830210487224694329048942804339871127138960400
+                                       = 127.530719066401531
+  Extra corank saving over old (90):     37.530719066401524
+  Upper interval [99/2, 99] integral:    10541/4 = 2635.250000000000
+  2*n0 * (H/2):                          7128
+  Exact finite Lambda_3 integral:        9635.71928093359847408229219433927317173707794858635665021239
+  Claimed rounded-up bound:              9635.719281
+  Margin (9635.719281 - exact):          6.640152591770781e-8
+  [PASS] Exact rational integral strictly matches 9635.719281 (rounded up)!
+  100k-point pure-float midpoint quad:   127.5307071571 (diff from exact: 1.191e-05)
+
+  --- Discrete finite-N PNT convergence check ---
+    N= 20: discrete saving/N^2 =  124.38909 (exact 127.53072), discrete finite loss/N^2 =  9045.9816 (exact 9635.7193)
+    N=100: discrete saving/N^2 =  122.17393 (exact 127.53072), discrete finite loss/N^2 =  9369.1333 (exact 9635.7193)
+    N=400: discrete saving/N^2 =  125.54954 (exact 127.53072), discrete finite loss/N^2 =  9499.9773 (exact 9635.7193)
+
+=== ATTACK #3: 60-DIGIT IRRATIONALITY MEASURE & FINAL ARITHMETIC ===
+  d       = 67
+  D_row   = 273242817/100000000 = 2.73242817
+  rho_row = 96081/20000 = 4.80405
+  D_3     = 22132668177/1562500 = 14164.90763328
+  rho_3   = 864729/2500 = 345.8916
+  log(3) (50d):           1.09861228866810969139524523692252570464749055782274
+  Lambda_3 (rounded up):  11667.0534027473348193898084430697500278932100414142
+  eta = D_3 - Lambda_3:   2497.85423053266518061019155693024997210678995858573
+  mu (using 9635.719281): 9.27785813788581570643028134398097014662171369185963
+  [PASS] Exact 60-digit irrationality measure bound mu(L(2, chi_{-3})) < 9.277859 VERIFIED!

@@ -1,0 +1,7 @@
+real mass 89940000 paired mass 10060000 E_lower -115262183
+A -119903000 B -268602000 C 91900000 D 273242817 rho 480405000
+passed polygon 14470
+passed 0 98691
+passed 1 184417
+passed 2 216429
+ZERO overflows. Peak 124 / 127 bits

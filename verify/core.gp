@@ -64,8 +64,16 @@ pencil(v,extra=0,c=-1)={
   [A*F,P*W*F,A,P,D]
 };
 baseforms(v,c=-1)={
-  my(M=pencil(v,1,c),n=v[1]);
+  my(M=pencil(v,1,c),n=v[1],B=M[1]+x*M[2]);
   vector(3,i,interdet(M[1][1..n,]+[0,1,-1][i]*M[1][2..n+1,],M[2][1..n,]+[0,1,-1][i]*M[2][2..n+1,],n))
+};
+witness(v,c=-1)={
+  my(F=baseforms(v,c),n=v[1],d=n-v[4],H=vecsum(v),G=prod(i=1,3,F[i]));
+  if(poldegree(G)!=3*d,print("degrees ",vector(3,i,poldegree(F[i])));return(0));
+  forprime(p=H+1,10000,my(U=Mod(1,p)*G);
+    if(poldegree(U)==3*d && poldegree(gcd(U,deriv(U)))==0 && poldegree(gcd(U,lift(Mod(x,U)^p)-x))==0,
+    print(v," witness=",p," degrees=",d," lc=",vector(3,i,lift(Mod(pollead(F[i]),p)))," polys=",vector(3,i,lift(F[i]*Mod(1,p))));return(p)));
+  print("failed ",v);0
 };
 interdet(A,B,d)={
   my(f=1,P=0,D=lcm(denominator(A),denominator(B)),U=D*A,V=D*B);

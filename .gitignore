@@ -9,14 +9,20 @@ build/
 
 # Logs & temporary replay dirs
 *.log
+!lean/build.log
+!verify/results/*.log
 .replay.*/
+verify/replay/
+verify/baseline/cert20.out
+verify/baseline/cert28.out
 
 # Compiled C++ verifier binaries
 cert20
 cert28
+check
 verify/cert20
 verify/cert28
-*.out
+verify/check
 
 # Python / OS noise
 __pycache__/

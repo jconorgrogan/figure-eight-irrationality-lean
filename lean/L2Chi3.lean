@@ -1,3 +1,4 @@
+import WitnessTransfer
 import EnergyCertificate
 import MeasureTheorem
 
@@ -8,7 +9,7 @@ set_option maxHeartbeats 2500000
 set_option linter.unusedSectionVars false
 
 /-- Congruence for the scaled determinant after removing denominators
-prime to p. The last implication transports zeros of the cleared pencil. -/
+prime to p. The last identity relates the two normalizations. -/
 structure GoodReduction (p : Nat) (P : Pencil) where
   fieldLaws : PrimeLaws p
   R : Pencil
@@ -24,12 +25,13 @@ structure GoodReduction (p : Nat) (P : Pencil) where
   h : ∀ x, ¬ (p:Int) ∣ H x
   reduction : ∀ y, (p:Int) ∣ hom R.lc y 1 R.low -
     c*F (ε*y)*G (ε*y)^((p-1)/2)*H (ε*y)^((p-1)/2)
-  transfer : ∀ x, P.eval x = 0 → R.eval ((p:Rat)^2*x) = 0
+  factor : Rat
+  transfer : ∀ x, R.eval ((p:Rat)^2*x) = factor * P.eval x
 
 theorem reduction_nonzero {p : Nat} {P : Pencil} (g : GoodReduction p P) (x : Rat) :
     P.eval x ≠ 0 :=
   fun h => product_chart g.fieldLaws g.R g.c g.ε g.F g.G g.H g.unit g.top g.f g.g g.h
-    g.reduction x (g.transfer x h)
+    g.reduction x (by rw [g.transfer, h, Rat.mul_zero])
 
 variable {R : Type} [Field R] [LE R] [LT R] [IsLinearOrder R] [LawfulOrderLT R] [OrderedRing R]
 
@@ -40,32 +42,47 @@ def dirichlet (R : Type) [Field R] : Nat → R
 def IsL3 (X : R) : Prop :=
   ∀ ε : R, 0 < ε → ∃ N : Nat, ∀ n ≥ N, -ε < dirichlet R n-X ∧ dirichlet R n-X < ε
 
-def D (R : Type) [Field R] : R := 219887046848/100000000
-def Λ (R : Type) [Field R] : R := 5953/4+289*(1098613/1000000)
-def ρ (R : Type) [Field R] : R := 154224/1000
+def D (R : Type) [Field R] : R := 1416490763328/100000000
+def Λ (R : Type) [Field R] : R := 9635719281/1000000+1849*(1098612289/1000000000)
+def ρ (R : Type) [Field R] : R := 34589160/100000
 
 /-- Outstanding inputs, indexed by good scales. The measure theorem uses
 only the eventual bounds. No assertions about existence are postulated. -/
 structure Bridges (A : Analysis R) (X : R) where
   embedding : Embedding R
-  logThree : R
-  series3 : SupCut embedding log3Sum logThree
+  series3 : SupCut embedding log3Sum (A.L 3)
   scales : Scales R
   cleared : Nat → Pencil
   multiplier : Nat → Nat
   raw : Nat → List R
-  degree : ∀ k, ((cleared k).low.length:R) ≤ 26*(scales.p k:R)
+  degree : ∀ k, ((cleared k).low.length:R) ≤ 67*(scales.p k:R)
   good : ∀ k, GoodReduction (scales.p k) (cleared k)
   identity : ∀ k w, realEval (cleared k).lc (2*X+w) (cleared k).low =
     horner w ((raw k).map fun x => (multiplier k:R)*x)
   denominator : ∀ ε : R, 0 < ε → ∃ K : Nat, ∀ k ≥ K,
-    (multiplier k:R) ≤ A.E ((5953/4+289*logThree + ε)*(scales.p k:R)*(scales.p k:R))
+    (multiplier k:R) ≤ A.E ((embedding.cast finiteLoss+1849*A.L 3 + ε)*(scales.p k:R)*(scales.p k:R))
   energy : ∀ ε : R, 0 < ε → ∃ K : Nat, ∀ k ≥ K,
-    Taylor (A.E ((ε-D R)*(scales.p k:R)*(scales.p k:R)))
-      (A.E (ρ R*(scales.p k:R))) (raw k)
+    Taylor (A.E ((ε-embedding.cast (72*72*(Energy.Elow-Energy.A-Energy.B)))*(scales.p k:R)*(scales.p k:R)))
+      (A.E (embedding.cast (72*(Energy.C-Energy.A-Energy.B))*(scales.p k:R))) (raw k)
+
+theorem rates (e : Embedding R) :
+    e.cast (72*72*(Energy.Elow-Energy.A-Energy.B)) = D R ∧
+    e.cast (72*(Energy.C-Energy.A-Energy.B)) = ρ R := by
+  rw [Energy.thresholds.1, Energy.thresholds.2]
+  unfold decay radius D ρ
+  rw [e.div _ _ (by decide +kernel), e.div _ _ (by decide +kernel),
+      e.numeral, e.numeral, e.numeral, e.numeral]
+  exact ⟨rfl,rfl⟩
+
+theorem round_budget (e : Embedding R) :
+    e.cast finiteLoss < 9635719281/1000000 := by
+  have h := e.strict integral_certificate.2.2.2.2
+  unfold budget at h
+  rw [e.div _ _ (by decide +kernel), e.numeral, e.numeral] at h
+  exact h
 
 def assemble (A : Analysis R) (X : R) (B : Bridges A X) :
-    Family A X 26 (D R-(5953/4+289*B.logThree)) (ρ R) where
+    Family A X 67 (D R-(9635719281/1000000+1849*A.L 3)) (ρ R) where
   S := B.scales
   P := B.cleared
   cs := fun k => (B.raw k).map fun x => (B.multiplier k:R)*x
@@ -79,14 +96,29 @@ def assemble (A : Analysis R) (X : R) (B : Bridges A X) :
     obtain ⟨K,hK⟩ := B.energy _ hp
     refine ⟨J+K, ?_⟩
     intro k hk
-    exact merge_bounds A _ _ _ _ _ _ natCast_nonneg (hJ k (by omega))
-      _ (hK k (by omega))
+    have h := hK k (by omega)
+    rw [(rates B.embedding).1, (rates B.embedding).2] at h
+    have hq : (B.multiplier k:R) ≤ A.E
+        ((9635719281/1000000+1849*A.L 3 + δ/2)*(B.scales.p k:R)*(B.scales.p k:R)) := by
+      apply Std.le_trans (hJ k (by omega))
+      have t := round_budget B.embedding
+      have hn : (0:R) ≤ B.scales.p k := natCast_nonneg
+      have u := mul_le_mul_of_nonneg_right
+        (show B.embedding.cast finiteLoss + 1849*A.L 3 + δ/2 ≤
+          9635719281/1000000 + 1849*A.L 3 + δ/2 by grind) hn
+      have mono : ∀ {s t}, s ≤ t → A.E s ≤ A.E t := by
+        intro s t hst
+        by_cases eq : s = t
+        · rw [eq]; exact Std.le_refl _
+        exact Std.le_of_lt (A.mono (by grind))
+      exact mono (mul_le_mul_of_nonneg_right u hn)
+    exact merge_bounds A _ _ _ _ _ _ natCast_nonneg hq _ h
 
 theorem real_constants (R : Type) [Field R] [LE R] [LT R] [IsLinearOrder R]
     [LawfulOrderLT R] [OrderedRing R] :
-    0 < D R-Λ R ∧ 0 < ρ R ∧ 26*ρ R/(D R-Λ R) < 1019997/100000 := by
+    0 < D R-Λ R ∧ 0 < ρ R ∧ 67*ρ R/(D R-Λ R) < 9277859/1000000 := by
   unfold D Λ ρ
-  have hp : (0:R) < 219887046848/100000000-(5953/4+289*(1098613/1000000)) := by grind
+  have hp : (0:R) < 1416490763328/100000000-(9635719281/1000000+1849*(1098612289/1000000000)) := by grind
   refine ⟨hp, by grind, ?_⟩
   apply Std.not_le.mp
   intro h
@@ -95,13 +127,13 @@ theorem real_constants (R : Type) [Field R] [LE R] [LT R] [IsLinearOrder R]
   grind
 
 theorem exact_ratio (A : Analysis R) (X : R) (B : Bridges A X) :
-    let m := 26*ρ R / (D R-(5953/4+289*B.logThree))
-    m < 1019997/100000 ∧ MeasureLE A X m := by
-  have h := log3_lt B.embedding B.logThree B.series3
+    let m := 67*ρ R / (D R-(9635719281/1000000+1849*A.L 3))
+    m < 9277859/1000000 ∧ MeasureLE A X m := by
+  have h := log3_lt B.embedding (A.L 3) B.series3
   have h₁ := (real_constants R).1
   unfold Λ at h₁
-  have hp : 0 < D R-(5953/4+289*B.logThree) := by grind
-  refine ⟨?_, measure A X 26 _ _ (by grind) hp (real_constants R).2.1 (assemble A X B)⟩
+  have hp : 0 < D R-(9635719281/1000000+1849*A.L 3) := by grind
+  refine ⟨?_, measure A X 67 _ _ (by grind) hp (real_constants R).2.1 (assemble A X B)⟩
   apply Std.not_le.mp
   intro he
   have ht := mul_le_mul_of_nonneg_right he (Std.le_of_lt hp)
@@ -109,10 +141,16 @@ theorem exact_ratio (A : Analysis R) (X : R) (B : Bridges A X) :
   unfold D ρ at ht
   grind
 
-/-- Conditional on the explicitly stated W3 bridge work, a strict bound in
-the eventual rational-approximation sense, including non-reduced fractions. -/
-theorem conditional_record (A : Analysis R)
+/-- Strict slack for the paired Dirichlet series. -/
+theorem conditional_strict (A : Analysis R)
     (construction : ∀ X : R, IsL3 X → Bridges A X) (X : R) (hX : IsL3 X) :
-    ∃ m : R, m < 1019997/100000 ∧ MeasureLE A X m := by
-  exact ⟨_, exact_ratio A X (construction X hX)⟩
+    ∃ m : R, m < 9277859/1000000 ∧ MeasureLE A X m :=
+  ⟨_, exact_ratio A X (construction X hX)⟩
+
+theorem conditional_single_digit_record (A : Analysis R)
+    (construction : ∀ X : R, IsL3 X → Bridges A X) (X : R) (hX : IsL3 X) :
+    MeasureLE A X (9277859/1000000) := by
+  obtain ⟨m, hm, h⟩ := conditional_strict A construction X hX
+  exact fun μ hμ => h μ (Std.lt_trans hm hμ)
+
 end L3

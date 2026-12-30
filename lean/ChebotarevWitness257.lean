@@ -1,47 +1,56 @@
-import Coefficients
+import Coefficients257
 
-namespace L3.F83
+namespace L3.F257
 set_option maxRecDepth 16384
-set_option maxHeartbeats 8000000
+set_option maxHeartbeats 50000000
 
 abbrev Poly := List Nat
 def add : Poly → Poly → Poly
   | [], b => b
   | a, [] => a
-  | x::xs, y::ys => ((x+y)%83) :: add xs ys
+  | x::xs, y::ys => ((x+y)%257) :: add xs ys
 
 def mul (a b : Poly) : Poly :=
-  a.foldr (fun x r => add (b.map fun y => (x*y)%83) (0::r)) []
+  a.foldr (fun x r => add (b.map fun y => (x*y)%257) (0::r)) []
 
 def deriv (a : Poly) : Poly :=
-  a.tail.zipIdx 1 |>.map fun (x,i) => x*i%83
+  a.tail.zipIdx 1 |>.map fun (x,i) => x*i%257
 
-def frob : Poly := [0,82] ++ List.replicate 81 0 ++ [1]
+def frob : Poly := [0,256] ++ List.replicate 255 0 ++ [1]
 def eval (a : Poly) (x : Nat) : Nat :=
-  a.foldr (fun c r => (c+x*r)%83) 0
+  a.foldr (fun c r => (c+x*r)%257) 0
 
 def exactDegree (a : Poly) (n lc : Nat) : Prop :=
-  a.length = n+1 ∧ a.getLast? = some lc ∧ 0 < lc ∧ lc < 83 ∧ a.all (· < 83)
+  a.length = n+1 ∧ a.getLast? = some lc ∧ 0 < lc ∧ lc < 257 ∧ a.all (· < 257)
 
-theorem degrees : exactDegree F0 26 79 ∧ exactDegree F1 26 77 ∧ exactDegree Fm 26 80 := by
+theorem degrees : exactDegree F0 67 58 ∧ exactDegree F1 67 195 ∧ exactDegree Fm 67 126 := by
   unfold exactDegree
   decide +kernel
+
+theorem constants : F0.head? = some 181 ∧ F1.head? = some 174 ∧ Fm.head? = some 81 :=
+  by decide +kernel
 
 theorem product : mul (mul F0 F1) Fm = G := by decide +kernel
 theorem derivative : deriv G = derG := by decide +kernel
 
 -- Explicit polynomials for 1, padded to the exact length of each unreduced sum.
 theorem bezoutDerivative :
-    add (mul A G) (mul B (deriv G)) = 1 :: List.replicate 154 0 := by
+    add (mul A G) (mul B (deriv G)) = 1 :: List.replicate 400 0 := by
   rw [derivative]
   decide +kernel
 
 theorem bezoutFrobenius :
-    add (mul C G) (mul D frob) = 1 :: List.replicate 160 0 := by
+    add (mul C G) (mul D frob) = 1 :: List.replicate 457 0 := by
   decide +kernel
 
-theorem noRoots : ∀ x : Fin 83, eval G x.val ≠ 0 := by decide +kernel
-end L3.F83
+theorem divisionFrobenius : add (mul Q G) R = frob ∧ R.length ≤ 201 := by
+  decide +kernel
+
+theorem bezoutRemainder : add (mul E G) (mul D R) = 1 :: List.replicate 400 0 := by
+  decide +kernel
+
+theorem noRoots : ∀ x : Fin 257, eval G x.val ≠ 0 := by decide +kernel
+end L3.F257
 
 namespace L3
 /-- Integer pencil after removing any common denominator prime to p.
@@ -154,41 +163,41 @@ theorem product_chart {p : Nat} (hp : PrimeLaws p) (P : Pencil) (c e : Int)
     (pow_unit hp _ (hg _) _)) (pow_unit hp _ (hh _) _) u
 end L3
 
-namespace L3.F83
-theorem degreeG : exactDegree G 78 11 := by unfold exactDegree; decide +kernel
+namespace L3.F257
+theorem degreeG : exactDegree G 201 252 := by unfold exactDegree; decide +kernel
 
-theorem individual : ∀ x : Fin 83,
+theorem individual : ∀ x : Fin 257,
     eval F0 x.val ≠ 0 ∧ eval F1 x.val ≠ 0 ∧ eval Fm x.val ≠ 0 := by decide +kernel
 
-theorem inverse83 (b : Int) (hb : ¬ (83:Int) ∣ b) :
-    ∃ t : Int, (83:Int) ∣ 1-b*t := by
-  have h : ∀ i : Fin 83, i.val = 0 ∨
-      (i.val:Int) * (i.val:Int)^81 % 83 = 1 := by decide +kernel
-  let i : Fin 83 := ⟨(b%83).toNat,by omega⟩
-  have eq : (i.val:Int) = b%83 := by unfold i; simp; omega
+theorem inverse257 (b : Int) (hb : ¬ (257:Int) ∣ b) :
+    ∃ t : Int, (257:Int) ∣ 1-b*t := by
+  have h : ∀ i : Fin 257, i.val = 0 ∨
+      (i.val:Int) * (i.val:Int)^255 % 257 = 1 := by decide +kernel
+  let i : Fin 257 := ⟨(b%257).toNat,by omega⟩
+  have eq : (i.val:Int) = b%257 := by unfold i; simp; omega
   have e := (h i).resolve_left (by rw [Int.dvd_iff_emod_eq_zero] at hb; omega)
-  refine ⟨(i.val:Int)^81, ?_⟩
-  have u : b * (i.val:Int)^81 % 83 = 1 := by
+  refine ⟨(i.val:Int)^255, ?_⟩
+  have u : b * (i.val:Int)^255 % 257 = 1 := by
     rw [Int.mul_emod, ← eq]
     rw [Int.mul_emod] at e
-    have t : (i.val:Int) % 83 = i.val := by omega
+    have t : (i.val:Int) % 257 = i.val := by omega
     rw [t] at e
     exact e
   rw [Int.dvd_iff_emod_eq_zero, ← Int.emod_eq_emod_iff_emod_sub_eq_zero, u]
   decide
 
-theorem prime83 : PrimeLaws 83 := by
+theorem prime257 : PrimeLaws 257 := by
   constructor
   · decide
   · intro a b ha hb hab
-    obtain ⟨t,ht⟩ := inverse83 b hb
+    obtain ⟨t,ht⟩ := inverse257 b hb
     have h := Int.dvd_add (Int.dvd_mul_of_dvd_right (b := a) ht)
       (Int.dvd_mul_of_dvd_left (c := t) hab)
     rw [show a*(1-b*t)+a*b*t = a by grind] at h
     exact ha h
   · intro a b hb
-    obtain ⟨t,ht⟩ := inverse83 b hb
+    obtain ⟨t,ht⟩ := inverse257 b hb
     refine ⟨a*t, ?_⟩
     rw [show a-b*(a*t) = a*(1-b*t) by grind]
     exact Int.dvd_mul_of_dvd_right ht
-end L3.F83
+end L3.F257

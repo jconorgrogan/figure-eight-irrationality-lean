@@ -4,4 +4,6 @@ defaultTargets = ["L2Chi3"]
 
 [[lean_lib]]
 name = "L2Chi3"
-roots = ["Trial28", "LogTable", "Coefficients", "ArithmeticBound", "ChebotarevWitness83", "EnergyCertificate", "MeasureTheorem", "L2Chi3", "AxiomAudit"]
+# The eight table modules already run in parallel. Limit per-module memory.
+moreLeanArgs = ["-j1"]
+roots = ["WitnessTransfer", "Corank", "TableCore", "TablePart0", "TablePart1", "TablePart2", "TablePart3", "TablePart4", "TablePart5", "TablePart6", "TablePart7", "Trial72", "LogTable", "Coefficients257", "ArithmeticBound", "ChebotarevWitness257", "EnergyCertificate", "MeasureTheorem", "L2Chi3", "AxiomAudit"]

@@ -1,4 +1,3 @@
-// Integer interval verifier, adapted from the independent W3_AUDIT_L3 checker.
 // Requires the fixed design constants in the corresponding translation unit.
 // Scalar input and subdivision coordinates fit in 64 bits by construction.
 // All unbounded products and sums below use checked signed 128-bit operations.

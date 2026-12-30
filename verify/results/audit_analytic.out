@@ -1,0 +1,50 @@
+=== 1. MEASURE INTEGRITY & DISJOINTNESS ===
+  X0 : count=1565, mass=89940000/100000000 (0.89940000), min_r=8213, min_w=405, max|c|=19.9473, max|y|=0.0000
+  V0 : count=1565, mass=89940000/100000000 (0.89940000), min_r=4, min_w=405, max|c|=20.9974, max|y|=0.0000
+  S0 : count=1022, mass=89940000/100000000 (0.89940000), min_r=28, min_w=5060, max|c|=1.0000, max|y|=0.0000
+  P  : count= 208, mass=10060000/100000000 (0.10060000), min_r=407629, min_w=5152, max|c|=0.7269, max|y|=1.8813
+  T  : count= 208, mass=10060000/100000000 (0.10060000), min_r=491048, min_w=5152, max|c|=1.6641, max|y|=1.3839
+  [PASS] Masses exact: real=0.8994, paired=0.1006, X=1, S=1, V0-S0=0
+  [PASS] Exact conjugation symmetry of P and T verified
+  [PASS] All 1,599,430 (V0, S0) circle pairs strictly disjoint (min gap = 7.45700000e-05)
+
+=== 2. 16-GON GAMMA GEOMETRY & CONFORMAL IMAGE u(Gamma) ===
+  Min Im(z) on Gamma vertices: 0.07035 > 0
+  [PASS] 16-gon Gamma is strictly convex, CCW, Im(z)>0, strictly encloses z*=(1+i*sqrt(3))/2
+  Winding number of u(Gamma) around 0: 1.00000000 (expected +1.0)
+  Min |u(z)| on Gamma: 0.880069
+  Min distance of u(Gamma) to cuts (-inf,-3] U [1,+inf): 0.081691
+  [PASS] u(Gamma) winds +1 around 0 and strictly avoids branch cuts (-inf,-3] U [1,+inf)
+
+=== 3. INDEPENDENT ENERGY E_* VERIFICATION ===
+  I(X)        = -0.097524357678
+  I(S)        = -1.150979176553
+  I(V0 - S0)  = -1.056729330627
+  E_* (f64)   = -1.152616432429
+  Claimed E_l = -1.152621830000
+  Margin (E_* - claimed_lower) = +5.397571161581e-06
+  [PASS] Independent float64 E_* strictly exceeds claimed lower bound -1.15262183
+
+=== 4. INDEPENDENT FIRST-PRINCIPLES POTENTIAL CHECK (X, Y, Z) ===
+  Formula equivalence max |calX_direct - calX_homog| = 4.139e-10 at ('kind1', 0.99975, 0.99975, 0.99975, 1.0)
+  Formula equivalence max |calZ_direct - calZ_homog| = 5.218e-15
+  Conjugation symmetry max |calZ(z) - calZ(zbar)|    = 3.109e-15
+  max calX on (-inf,0) = -1.19927424 at x=-2.286771  (bound -1.19903, margin +2.442355e-04)
+  max calX on (0,1)    = -1.19913019 at x=0.785750  (bound -1.19903, margin +1.001920e-04)
+  max calY on (0,1)    = -2.68612031 at s=0.992500  (bound -2.68602, margin +1.003125e-04)
+  max calZ on Gamma    = 0.91850423 at z=0.09691+1.83917j (bound +0.91900, margin +4.957732e-04)
+  Endpoint calX(-1.0e-10) = -27.347093
+  Endpoint calX(+1.0e-10) = -27.347093
+  Endpoint calX(+1.0e+00) = -3.090333
+  Endpoint calX(-1.0e+08) = -6.140227
+  Endpoint calX_homog(1 - 1e-10) = -5.137079
+  Endpoint calY(1.0e-10) = -5.954487
+  Endpoint calY(1.0e+00) = -2.823248
+  [PASS] All first-principles potentials match homogenized forms & strictly satisfy bounds!
+
+=== 5. INDEPENDENT VERIFICATION OF tight.cpp LOG TABLE & ERROR BOUND 400 ===
+  Table tb[i] error (exact - tb[i]) in units of 1e-15: min=0.000, max=11.250 (claimed <= 4000)
+  lg(v) error (F*log(v) - lg(v)): min=0.0000, max=381.9486 (strictly in [0, 400))
+  [PASS] Log table and +/-400 difference enclosure are 100% sound across 128-bit range!
+
+ALL ANALYTIC INDEPENDENT CHECKS PASSED!

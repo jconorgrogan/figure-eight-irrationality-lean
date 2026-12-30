@@ -1,56 +1,102 @@
-import Std
+import Corank
 
 namespace L3
-set_option maxHeartbeats 3000000
+set_option maxHeartbeats 4000000
+
+def n₀ : Nat := 72
+def b₀ : Nat := 13
+def q₀ : Nat := 1
+def g₀ : Nat := 5
+def h₀ : Nat := 8
+def L₀ := n₀+b₀+q₀
+def C₀ := L₀+g₀
+def H₀ := C₀+h₀
+def A₀ := b₀+q₀+2*g₀
+def degree₀ := n₀-g₀
+
+theorem design : (n₀,b₀,q₀,g₀,h₀) = (72,13,1,5,8) ∧
+    (degree₀,L₀,C₀,H₀,A₀,H₀-b₀) = (67,86,91,99,24,86) ∧
+    2*C₀-A₀-L₀ = n₀ := by decide
+
+def upperLoss : Rat := 10541/4
+def poleBudget : Option Rat := do
+  let high ← Pole.highArea
+  let gain ← Pole.jointArea
+  return 72*99 + high - gain
+
+theorem integration_success : poleBudget = some (72*99 + upperLoss - Pole.saving) := by
+  unfold poleBudget
+  rw [Pole.areas.1, Pole.areas.2]
+  rfl
+
+def finiteLoss : Rat := poleBudget.get (by rw [integration_success]; rfl)
+
+theorem finite_value : finiteLoss = 72*99 + upperLoss - Pole.saving := by
+  unfold finiteLoss
+  exact Option.get_of_eq_some _ integration_success
+
+def budget : Rat := 9635719281/1000000
+
+theorem corank_gain :
+    let extra := Pole.saving - 90
+    Pole.saving = 90 + extra ∧
+    375307190664/10000000000 < extra ∧ extra < 375307190665/10000000000 := by
+  decide +kernel
+
+theorem integral_exact :
+    finiteLoss = 2207700848592083917480061421468707491850125693775332867072795543 /
+      229116351797473830210487224694329048942804339871127138960400 ∧
+    budget - 1/1000000 < finiteLoss ∧ finiteLoss < budget := by
+  rw [finite_value]
+  decide +kernel
+
+/-- Tie both recorded integrals to their rational values in the budget. -/
+theorem integral_certificate :
+    Pole.integrate Pole.gains (Pole.cuts 49) = some (Pole.units*Pole.num/Pole.den) ∧
+    Pole.units*Pole.num % Pole.den = 0 ∧
+    Pole.integrate Pole.high Pole.highCuts = some (-(Pole.units*10541/4)) ∧
+    Pole.units % 4 = 0 ∧ finiteLoss < budget :=
+  ⟨Pole.saving_exact.1, Pole.saving_exact.2, Pole.upper_exact.1,
+    Pole.upper_exact.2, integral_exact.2.2⟩
 
 /-- Homogeneous form of (4) and (6). x = p/N, all outputs multiplied by N.
 The asymptotic envelope uses H, not H+1. -/
 def shear (x N : Int) : Int :=
-  let J := 39*N-x
-  let K := 34*N-x
-  let B := max 0 (min (10*N) K - 5*N)
-  let R := max 0 K + max 0 (J - 5*N) - B
-  let S := B + max 0 (min (5*N) J - max 0 K)
-  if 2*x ≤ 39*N then
-    56*N - max 0 (min x (min K (10*N)) - max (5*N) (39*N-2*x) - N)
-  else min (56*N) (min (28*N+R) (2*R+S))
+  let J := 99*N-x
+  let K := 86*N-x
+  let B := max 0 (min (24*N) K - 13*N)
+  let R := max 0 K + max 0 (J - 13*N) - B
+  let S := B + max 0 (min (13*N) J - max 0 K)
+  if 2*x ≤ 99*N then
+    144*N - max 0 (min x (min K (24*N)) - max (13*N) (99*N-2*x) - N)
+  else min (144*N) (min (72*N+R) (2*R+S))
 
 def segments (x N : Int) : Int :=
-  if x ≤ 15*N then 56*N else if x ≤ 17*N then 86*N-2*x
-  else if 2*x ≤ 39*N then 52*N else if x ≤ 20*N then 91*N-2*x
-  else if x ≤ 24*N then 131*N-4*x else if x ≤ 34*N then 107*N-3*x else 39*N-x
+  if x ≤ 38*N then 144*N else if x ≤ 43*N then 220*N-2*x
+  else if 2*x ≤ 99*N then 134*N else if x ≤ 50*N then 233*N-2*x
+  else if x ≤ 62*N then 333*N-4*x else if x ≤ 86*N then 271*N-3*x else 99*N-x
 
-theorem shear_formula (x N : Int) (hn : 0 < N) (hx : 0 ≤ x) (hu : x ≤ 39*N) :
+theorem shear_formula (x N : Int) (hn : 0 < N) (hx : 0 ≤ x) (hu : x ≤ 99*N) :
     shear x N = segments x N := by
   unfold shear segments
   dsimp only
   split <;> omega
 
-/-- Endpoints are in halves. Each trapezoid has area
-    (b-a)/2 * (f(a/2)+f(b/2))/2, with f(t/2)=shear(t,2)/2. -/
-def area (a b : Int) : Rat :=
-  ((b-a : Int) : Rat) * ((shear a 2 + shear b 2 : Int) : Rat) / 8
-
-def lambdaOdd := area 0 30 + area 30 34 + area 34 39 + area 39 40 +
-    area 40 48 + area 48 68 + area 68 78
-
-theorem integral_exact : lambdaOdd = 5953 / 4 := by decide +kernel
-
-theorem ramified (m N : Nat) (h : m ≤ 34*N) : m*(34*N-m) ≤ 289*N*N := by
-  have h1 : (m:Int)*(34*N-m) ≤ 289*N*N := by
-    by_cases h2 : (m:Int) ≤ 17*N
-    · have t := Int.mul_nonneg (show 0 ≤ 17*(N:Int)-m by omega) (show 0 ≤ 17*(N:Int)-m by omega)
+theorem ramified (m N : Nat) (h : m ≤ 86*N) : m*(86*N-m) ≤ 1849*N*N := by
+  have h1 : (m:Int)*(86*N-m) ≤ 1849*N*N := by
+    by_cases h2 : (m:Int) ≤ 43*N
+    · have t := Int.mul_nonneg (show 0 ≤ 43*(N:Int)-m by omega) (show 0 ≤ 43*(N:Int)-m by omega)
       grind
-    · have t := Int.mul_nonneg (show 0 ≤ (m:Int)-17*N by omega) (show 0 ≤ (m:Int)-17*N by omega)
+    · have t := Int.mul_nonneg (show 0 ≤ (m:Int)-43*N by omega) (show 0 ≤ (m:Int)-43*N by omega)
       grind
   apply Int.ofNat_le.mp
   simp only [Int.natCast_mul, Int.ofNat_sub h]
   exact h1
 
 theorem ramified_sharp (N : Nat) :
-    17*N*(34*N-17*N) = 289*N*N ∧ (39*N-5*N)^2/4 = 289*N*N := by
-  rw [show 34*N-17*N = 17*N by omega, show 39*N-5*N = 34*N by omega,
-      show (34*N)^2 = 289*N*N*4 by grind]
+    43*N*(86*N-43*N) = 1849*N*N ∧ (99*N-13*N)^2/4 = 1849*N*N := by
+  rw [show 86*N-43*N = 43*N by omega, show 99*N-13*N = 86*N by omega,
+      show (86*N)^2 = 1849*N*N*4 by grind]
   rw [Nat.mul_div_cancel _ (by decide : 0 < 4)]
   grind
 
@@ -127,18 +173,18 @@ theorem log3_step (n : Nat) : log3Upper (n+1) ≤ log3Upper n := by
   grind
 
 /-- Strict upper bound on the cut, with uniform rational slack. -/
-theorem log3_bound : ∃ q : Rat, q < 1098613/1000000 ∧ ∀ n, log3Sum n ≤ q := by
-  refine ⟨log3Upper 13, by decide +kernel, ?_⟩
+theorem log3_bound : ∃ q : Rat, q < 1098612289/1000000000 ∧ ∀ n, log3Sum n ≤ q := by
+  refine ⟨log3Upper 18, by decide +kernel, ?_⟩
   intro n
-  by_cases h : n < 13
-  · exact (show ∀ i : Fin 13, log3Sum i.val ≤ log3Upper 13 by decide +kernel) ⟨n,h⟩
-  have aux : ∀ k, log3Upper (13+k) ≤ log3Upper 13 := by
+  by_cases h : n < 18
+  · exact (show ∀ i : Fin 18, log3Sum i.val ≤ log3Upper 18 by decide +kernel) ⟨n,h⟩
+  have aux : ∀ k, log3Upper (18+k) ≤ log3Upper 18 := by
     intro k
     induction k with
     | zero => exact Rat.le_refl
     | succ k ih => exact Rat.le_trans (log3_step _) ih
-  have b := aux (n-13)
-  rw [show 13+(n-13) = n by omega] at b
+  have b := aux (n-18)
+  rw [show 18+(n-18) = n by omega] at b
   have pos : ∀ k : Nat, 0 ≤ (1/4 : Rat)^k := by
     intro k
     induction k with
@@ -148,66 +194,66 @@ theorem log3_bound : ∃ q : Rat, q < 1098613/1000000 ∧ ∀ n, log3Sum n ≤ q
   unfold log3Upper at b ⊢
   grind
 
-def decay : Rat := 219887046848 / 100000000
-def radius : Rat := 154224 / 1000
-def eta : Rat := decay - (lambdaOdd + 289 * (1098613 / 1000000))
-def target : Rat := 1019997 / 100000
+def decay : Rat := 1416490763328 / 100000000
+def radius : Rat := 34589160 / 100000
+def eta : Rat := decay - (budget + 1849 * (1098612289 / 1000000000))
+def target : Rat := 9277859 / 1000000
 
-theorem numerical : 0 < eta ∧ 26 * radius / eta < target := by decide +kernel
+theorem numerical : 0 < eta ∧ 67 * radius / eta < target := by decide +kernel
 end L3
 
 namespace L3
 
 /-- Integer version of the two branches, keeping H+1. -/
 def discrete (p N : Int) : Int :=
-  let J := 39*N+1-p
-  let K := 34*N-p
-  let B := max 0 (min (10*N) K - 5*N)
-  let R := max 0 K + max 0 (J - 5*N) - B
-  let S := B + max 0 (min (5*N) J - max 0 K)
-  if 2*p ≤ 39*N+1 then
-    56*N - max 0 (min p (min K (10*N)) - max (5*N) (39*N+1-2*p) - N)
-  else min (56*N) (min (28*N+R) (2*R+S))
+  let J := 99*N+1-p
+  let K := 86*N-p
+  let B := max 0 (min (24*N) K - 13*N)
+  let R := max 0 K + max 0 (J - 13*N) - B
+  let S := B + max 0 (min (13*N) J - max 0 K)
+  if 2*p ≤ 99*N+1 then
+    144*N - max 0 (min p (min K (24*N)) - max (13*N) (99*N+1-2*p) - N)
+  else min (144*N) (min (72*N+R) (2*R+S))
 
 set_option maxHeartbeats 4000000
-theorem rounding (p N : Int) (hn : 0 < N) (hp : 0 < p) (hu : p ≤ 39*N) :
+theorem rounding (p N : Int) (hn : 0 < N) (hp : 0 < p) (hu : p ≤ 99*N) :
     segments p N ≤ discrete p N ∧ discrete p N ≤ segments p N + 2 := by
   unfold segments discrete
   dsimp only
   split <;> split <;> omega
 
 theorem pair_range (N p l : Int) (hn : 0 < N) (hp : 0 < p)
-    (hl : max (5*N) (39*N+1-2*p) ≤ l)
-    (hu : l < min p (min (34*N-p) (10*N))) :
-    5*N ≤ l ∧ l < p ∧ p ≤ p+l ∧ p+l < 34*N ∧ l ≤ 10*N ∧
-    39*N+1-2*p ≤ l := by omega
+    (hl : max (13*N) (99*N+1-2*p) ≤ l)
+    (hu : l < min p (min (86*N-p) (24*N))) :
+    13*N ≤ l ∧ l < p ∧ p ≤ p+l ∧ p+l < 86*N ∧ l ≤ 24*N ∧
+    99*N+1-2*p ≤ l := by omega
 
 theorem omitted_columns (n q improved retained : Int) (_hq : 0 ≤ q)
     (hr : 0 ≤ retained) (ho : improved-retained ≤ q) :
     2*n-retained ≤ 2*n-max 0 (improved-q) := by omega
 
-theorem large_partition (p N : Int) (_hn : 0 < N) (hp : 39*N+1 < 2*p)
-    (hu : p ≤ 39*N) :
-    let J := 39*N+1-p
-    let K := 34*N-p
-    let B := max 0 (min (10*N) K-5*N)
-    let low := max 0 (J-5*N)
+theorem large_partition (p N : Int) (_hn : 0 < N) (hp : 99*N+1 < 2*p)
+    (hu : p ≤ 99*N) :
+    let J := 99*N+1-p
+    let K := 86*N-p
+    let B := max 0 (min (24*N) K-13*N)
+    let low := max 0 (J-13*N)
     let high := max 0 K
-    let mid := min p (34*N)-max (5*N) J
-    let missed := max 0 (min (5*N) J-high)
-    5*N < p ∧ J ≤ p ∧ 0 ≤ mid ∧ low+mid+high = 29*N ∧
+    let mid := min p (86*N)-max (13*N) J
+    let missed := max 0 (min (13*N) J-high)
+    13*N < p ∧ J ≤ p ∧ 0 ≤ mid ∧ low+mid+high = 73*N ∧
     B ≤ low ∧ B ≤ high ∧ missed ≤ mid ∧
-    (high+low-B)+(B+missed) ≤ 29*N := by
+    (high+low-B)+(B+missed) ≤ 73*N := by
   dsimp only
   omega
 
 /-- A residue needed in (5) either has a retained low or high
 representative or belongs to the exceptional interval. -/
-theorem representatives (p N l : Int) (_hn : 0 < N) (hp : 39*N+1 < 2*p)
-    (hl : 0 ≤ l) (hu : l < 39*N+1-p) :
-    (5*N ≤ l ∧ l < p ∧ l < 34*N) ∨
-    (l < 5*N ∧ l ≤ 10*N ∧ p+l < 34*N) ∨
-    (max 0 (34*N-p) ≤ l ∧ l < min (5*N) (39*N+1-p)) := by omega
+theorem representatives (p N l : Int) (_hn : 0 < N) (hp : 99*N+1 < 2*p)
+    (hl : 0 ≤ l) (hu : l < 99*N+1-p) :
+    (13*N ≤ l ∧ l < p ∧ l < 86*N) ∨
+    (l < 13*N ∧ l ≤ 24*N ∧ p+l < 86*N) ∨
+    (max 0 (86*N-p) ≤ l ∧ l < min (13*N) (99*N+1-p)) := by omega
 
 theorem diagonal_digit (p i j l m d I J r : Int) (hp : 0 < p)
     (hd : 0 ≤ d) (hd' : d < p) (hr : 0 ≤ r) (hr' : r < p)

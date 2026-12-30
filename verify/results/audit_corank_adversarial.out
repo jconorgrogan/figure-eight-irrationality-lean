@@ -1,0 +1,9 @@
+  Design [20, 4, 12, 2, 8] H=46 p=7 (u_q=1, u_h=1, u_hr=1): actual=1 >= G_p=0 (margin +1)
+  Design [22, 3, 15, 2, 6] H=48 p=7 (u_q=2, u_h=0, u_hr=1): actual=1 >= G_p=0 (margin +1)
+  Design [18, 2, 14, 3, 4] H=41 p=7 (u_q=2, u_h=0, u_hr=1): actual=0 >= G_p=0 (margin +0)
+  Design [16, 2, 15, 4, 3] H=40 p=7 (u_q=2, u_h=0, u_hr=0): actual=0 >= G_p=0 (margin +0)
+  Design [30, 4, 22, 8, 6] H=70 p=11 (u_q=2, u_h=0, u_hr=1): actual=6 >= G_p=3 (margin +3)
+  Design [44, 6, 25, 10, 12] H=97 p=11 (u_q=2, u_h=1, u_hr=1): actual=3 >= G_p=0 (margin +3)
+  Design [52, 8, 28, 12, 15] H=115 p=13 (u_q=2, u_h=1, u_hr=1): actual=0 >= G_p=0 (margin +0)
+  Design [39, 5, 14, 9, 14] H=81 p=13 (u_q=1, u_h=1, u_hr=1): actual=1 >= G_p=0 (margin +1)
+  [PASS] ALL adversarial u_q>=1,2 / u_h>=1,2 / p|n corank stress tests passed with 0 violations!

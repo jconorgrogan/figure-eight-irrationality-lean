@@ -1,0 +1,42 @@
+real mass 89940000 paired mass 10060000 E_lower -115262183
+A -119903000 B -268602000 C 91900000 D 273242817 rho 480405000
+passed polygon 14470
+passed 0 98691
+passed 1 184417
+passed 2 216429
+ZERO overflows. Peak 124 / 127 bits
+high 10541/4 baseline 38693/4 cuts 853 saving inclusive 127.53071906640153 extra 37.530719066401524
+loss rounded up to 0.000001 9635719281
+D 14164.90763328 rho 345.8916 Lambda upper 11667.053402747335 eta lower 2497.854230532665
+Ratio upper (printed in decimal approximation) 9.277858137885815866204644645
+PASS mu < 9.277859
+PASS independent 257 product degree 201 normalized gcds 1 1
+WITNESS 257 degrees [67, 67, 67] leading [58, 195, 126] constants [181, 174, 81]
+monic gcds 1 1 roots 0
+ARITHMETIC COMPLETE
+n0=28 E_trunc=-157331827 nodes 19393 86357 10357 542
+D*1e8=219887046848 rho*1e8=15422400000 overflows=0 peak_bits=121/127
+n0=20 E_trunc=-157150785 nodes 16671 81665 10333 600
+D*1e8=113639685600 rho*1e8=11135000000 overflows=0 peak_bits=121/127
+PASS octagon and containment
+PASS logarithm error bounds
+Design (28, 5, 1, 2, 3)
+  (0,15)  intercept=56 slope=0 area=840
+  (15,17)  intercept=86 slope=-2 area=108
+  (17,39/2)  intercept=52 slope=0 area=130
+  (39/2,20)  intercept=91 slope=-2 area=103/4
+  (20,24)  intercept=131 slope=-4 area=172
+  (24,34)  intercept=107 slope=-3 area=200
+  (34,39)  intercept=39 slope=-1 area=25/2
+PASS Lambda=5953/4+289 log(3)  D=2198.87046848 rho=154.224  ratio=10.199960638226... < 10.19997
+Design (20, 4, 1, 1, 2)
+  (0,11)  intercept=40 slope=0 area=440
+  (11,12)  intercept=62 slope=-2 area=39
+  (12,14)  intercept=38 slope=0 area=76
+  (14,29/2)  intercept=66 slope=-2 area=75/4
+  (29/2,18)  intercept=95 slope=-4 area=105
+  (18,24)  intercept=77 slope=-3 area=84
+  (24,25)  intercept=53 slope=-2 area=4
+  (25,28)  intercept=28 slope=-1 area=9/2
+PASS Lambda=3085/4+144 log(3)  D=1136.396856 rho=111.35  ratio=10.223164412430... < 10.2232
+Verification passed

@@ -1,44 +1,54 @@
-# Lean 4.37.1 Formalization · Core Proof Pillars for $\mu(L(2, \chi_{-3})) < 10.19997$
+# A conditional irrationality measure for L(2, χ₋₃)
 
-This Lean 4.37.1 project proves a **conditional** irrationality-measure bound for the conductor-three Dirichlet $L$-value $L(2, \chi_{-3})$. No theorem here asserts the existence of the analytic matrix-pencil construction. The main results are `L3.exact_ratio` and `L3.conditional_record` in [L2Chi3.lean](L2Chi3.lean).
+Lean 4.37.1 and Std. The design is (72, 13, 1, 5, 8), with degree parameter 67 and witness prime 257.
 
-The project uses Lean 4.37.1 and `Std` only (no Mathlib dependency, no network access, and no external solver).
+[The main theorem](L2Chi3.lean) proves the following **conditional** statement. Given the ordered-field analysis and the construction in `Bridges`, the paired Dirichlet series has an irrationality measure at most
+
+```text
+67 · 345.89160 / (14164.90763328 − 9635.719281 − 1849 · log 3) < 9.277859.
+```
+
+`L3.exact_ratio` proves both the strict comparison and the measure bound at that ratio. `L3.conditional_strict` supplies an exponent strictly below the target for a limit satisfying `IsL3`. `L3.conditional_single_digit_record` gives `MeasureLE A X (9277859/1000000)`. This means that for each larger exponent, all sufficiently large positive denominators and all integer numerators fail the corresponding approximation inequality. The project makes no claim about priority.
 
 ## Reproduce offline
 
-With Lean `v4.37.1` installed (pinned in [lean-toolchain](lean-toolchain)), run these commands from this directory:
+With the pinned toolchain installed, run these commands in this directory.
 
 ```sh
-lean --version
 lake build
-lake env lean AxiomAudit.lean
+lake env lean AxiomAudit.lean > axioms.txt
 ```
 
-The default build includes the theorem audit. The exhaustive 65,537-entry log-table module (`LogTable.lean`) takes ~2–3 minutes on a clean build. Python is unnecessary for building; after adding a named theorem, `python3 audit.py` regenerates [AxiomAudit.lean](AxiomAudit.lean) and [THEOREMS.md](THEOREMS.md).
+The default target includes every theorem audit. [The inventory](THEOREMS.md) covers 241 named theorems across 4,958 Lean lines. [The recorded audit](axioms.txt) has 146 results with no axioms, one using only `propext` and 94 using `propext`, `Classical.choice` and `Quot.sound`. See the [build transcript](build.log). Optional maintenance commands are `python3 audit.py` to regenerate the inventory and audit source, and `python3 audit.py --check` to validate the saved output. The build requires neither Python nor PARI/GP.
 
-[Theorem names and line counts](THEOREMS.md) · [Recorded axiom output](axioms.txt)
+## What the kernel checks
 
-The nine Lean files total 2,170 lines. All 108 named theorems pass kernel checking: 46 depend on no axioms, 1 (`L3.chart_infinity`) uses only `propext`, and 61 use only `propext`, `Classical.choice`, and `Quot.sound`. No `sorry`, custom axioms, or `native_decide` occur anywhere in the Lean sources.
+**Arithmetic.** [ArithmeticBound](ArithmeticBound.lean) proves the design identities, the homogeneous shear formula, discrete rounding lemmas and the sharp maximum of m(86N−m) at m = 43N. [Corank](Corank.lean) computes the finite integral using a common coordinate denominator W and area units 1/(2W²). Each trisection evaluates all four local/global corank alternatives, zero and the old gain. The checker tests the endpoint winners against every line at their intersection and checks exact divisibility of the triangle correction. It uses the negated lower envelope for the high interval.
 
-## Checked results
+The full cut generator from `pole.py` gives 883 distinct endpoints. Using only the integer cut needed for q gives 854 endpoints (853 intervals). Omitting the redundant subdivision at 35 gives 853 endpoints. All three produce the same exact fraction in `Pole.saving`. The old gain is 90 and the joint gain is 127.5307190664… . The high loss is 10541/4. The computed finite loss 7128 + 10541/4 − saving is strictly below 9635.719281. The 18-term rational bound for 2 atanh(1/2) gives log 3 < 1.098612289. Rounding to 1.098613 would lose the strict final comparison.
 
-* **ArithmeticBound (`ArithmeticBound.lean`).** The exact homogeneous shear formulas in the companion paper ([`../paper/PAPER_L2CHI3_RECORD.md`](../paper/PAPER_L2CHI3_RECORD.md)) agree with all seven affine pieces for the 28-row design at every rational point represented by an integer numerator and positive denominator. The rational trapezoid sum is `5953/4`. The integer budget retaining `H+1` differs by between zero and two. There are index, digit, extraction, pairing, omission, partition, and pole-count lemmas. The distinct-index loss is proved given the ordered rank bounds. The function `m(34N−m)` has maximum `289N²` at `17N`. The rational upper approximant for `2 atanh(1/2)` at 13 terms dominates every partial sum and is strictly below `1.098613`. The final rational inequality (`< 10.19997`) is exact.
-* **Coefficients and ChebotarevWitness83 (`Coefficients.lean`, `ChebotarevWitness83.lean`).** The input lists match the three degree-26 mod-83 witness polynomials in [`../verify/witness.expected`](../verify/witness.expected) in ascending order (constant terms `4, 38, 20`; leading residues `79, 77, 80`). Arithmetic uses explicit coefficient convolution, differentiation, padding, and Horner evaluation modulo 83. The product `G` has degree 78 (leading residue 11). Lean checks both supplied Bézout combinations (`A*G + B*G' = 1` and `C*G + D*(Y^83 - Y) = 1`) coefficient by coefficient against the constant polynomial 1 and tests every residue in `Fin 83` for each factor and their product. These are direct unit-ideal certificates for the two gcd claims. Lean also proves the residue-field laws used here for 83 (`PrimeLaws 83`). For general primes, the two-chart proof uses divisibility and homogenization of an integer pencil, with residue-field laws as hypotheses, excluding every rational root including denominators divisible by `p`.
-* **LogTable and EnergyCertificate (`LogTable.lean`, `EnergyCertificate.lean`).** All 65,537 entries (`0 ≤ i ≤ 65536`) of the exact integer `init()` loop from [`../verify/energy.hpp`](../verify/energy.hpp) are checked in the kernel. With `y = 2T+i`, `z = i/y`, and `M` the product of the odd integers through 39, the common denominator is `M y^41`. Each check brackets the scaled 20-term series and its upper enclosure with extra tail `3z^41` between `tb[i]` and `tb[i]+14`. The proof derives the enclosure for every partial sum by monotonicity and a decreasing upper bound. The ordered-field statement uses a least-upper-bound hypothesis (`SupCut`) for the series. `EnergyCertificate.lean` also proves outer-sheet cancellation, the equal-mass and three-measure inequalities from polarization and conditional negativity, the coefficient exponent identity, and the exact conversion of the stated energy thresholds to `2198.87046848` and `154.224`.
-* **Trial28 (`Trial28.lean`).** All 2,037 triples from [`../verify/trial28.txt`](../verify/trial28.txt) are included verbatim. The three sizes (`729, 729, 579`), positivity and bounds on weights and radii, unit total masses (`10^8`), and a `V`–`S` circle gap of at least `8076` in units of `10⁻⁸` are kernel-verified. The octagon theorem checks the half-plane tests for strict convexity/orientation, `Im z ≥ 0.4`, and the endpoints of the segment containing `z_* = (1 + i√3)/2`, together with the bounding squares `866^2 < 750000 < 867^2`.
-* **MeasureTheorem (`MeasureTheorem.lean`).** The argument is generic over a linearly ordered field with explicit elementary exponential and logarithm laws (`Analysis`). The scale condition (`Scales`) is unboundedness on every tail and eventual `p(k+1)/p(k) ≤ v/u` for every `0 < u < v`. The proof supplies the relative window, slack, geometric Taylor bound, integer denominator clearing, factor of two at `2X`, and strict contradiction for any exponent above `dρ/η`. `MeasureLE` states that for every larger exponent, all sufficiently large positive denominators and all integer numerators violate the approximation inequality.
-* **L2Chi3 (`L2Chi3.lean`).** Given `Bridges`, the theorem applies the residue charts, combines the denominator and raw Taylor estimates, and invokes the measure criterion. It proves that `26·154.224 / (2198.87046848 − 5953/4 − 289·logThree)` is strictly below `10.19997` and is an upper bound in the `MeasureLE` sense. `IsL3` states convergence of the paired Dirichlet series for $L(2, \chi_{-3})$.
+**Witness.** [Coefficients257](Coefficients257.lean) stores the three reductions in ascending powers, followed by their product G, derivative and explicit multipliers. [ChebotarevWitness257](ChebotarevWitness257.lean) checks degrees 67, leading residues (58,195,126), constants (181,174,81), degree 201 for G, the prime laws, and all 257 evaluations of every factor and the product. The kernel verifies each coefficient in these identities modulo 257.
 
-## Why the joint Taylor hypothesis matters
+```text
+A G + B G′ = 1
+C G + D (Y²⁵⁷ − Y) = 1
+Y²⁵⁷ − Y = Q G + R,    deg R < 201
+E G + D R = 1
+```
 
-Separate bounds on the determinant and its derivatives would allow a linear Taylor term as large as $\exp(\rho N^2 + o(N^2))$, which at distance $\exp(-\rho N)$ would still be $\exp(\rho N^2 - \rho N + o(N^2))$ and would not yield uniform decay. The proved criterion uses the paper's joint Taylor bound, which after clearing gives coefficient bounds $\exp((\delta - \eta)N^2 + m\rho N)$ eventually for every $\delta > 0$, uniformly in $m$. A factor $1/2$ in the radius pays for the geometric sum, and both this factor and the factor of two from $2X$ are absorbed in fixed slack, leaving no additive $+1$ in the exponent.
+[WitnessTransfer](WitnessTransfer.lean) proves rational nonvanishing for integral lifts with these reductions. The general two-chart argument includes the case where the prime divides the denominator. Independent local determinant interpolation reproduced all 204 input coefficients as a separate check.
 
-## Remaining obligations for an unconditional real theorem
+**Trial and energy.** [Trial72](Trial72.lean) contains 4,568 circles and 16 vertices. It verifies the real masses 89,940,000, paired masses 10,060,000, unit totals, conjugation symmetry, and all V₀–S₀ separations with a gap of at least 7,457 units of 10⁻⁸. Every edge passes the strict half-plane tests for the other vertices and the upper root. [EnergyCertificate](EnergyCertificate.lean) proves both sheet identities, the mixed signed-energy inequality under polarization and conditional negativity, and the rate conversion from the four supplied thresholds.
 
-1. Instantiate the ordered-field interface and `Analysis` with $\mathbb{R}$, prove the rational embedding and `SupCut` supremum identities for actual logarithms, and identify the convergent series with $L(2, \chi_{-3})$. The rational cut bounds themselves are kernel-checked.
-2. Construct the matrix pencil and clearing multiplier, and prove the moment, Fourier, and contact identities, $\zeta(2)$ cancellation, degree bound, and Taylor expansion (`Bridges.degree`, `Bridges.identity`).
-3. Derive the local $p$-adic valuation estimates (ramified $p=3$ moment estimate, digit congruences, rank and unimodular column reductions) and sum them via the prime number theorem to construct `Bridges.denominator`.
-4. Identify `F0, F1, Fm` with the shifted base determinants, prove the Frobenius block factorization and reduction transfer, and derive good Chebotarev scales and their ratio property to construct `Bridges.good` and `Bridges.scales`.
-5. Prove the mixed determinant identity, contour transformations, circle-energy negativity, smearing, and endpoint estimates, and replay the full 116,649-node interval subdivision (`../verify/cert28_portable.cpp`) inside Lean to construct `Bridges.energy`.
+**Logarithms.** [TableCore](TableCore.lean) implements the integer loop. Eight independent modules check 128 batches of 2,048 entries using kernel reduction. [LogTable](LogTable.lean) includes the last endpoint. For all 262,145 indices the scaled series lies between the table value and that value plus 16 in units of 10⁻¹⁵. The analytic interpretation uses a supremum of rational partial sums. With a one-cell log increment bound, normalization and truncation give the 400-unit margin for a log difference in units of 10⁻⁸.
 
-All bridge structures in the source are explicit theorem inputs; neither a real instance nor the determinant construction is postulated as a global axiom.
+**Measure.** [MeasureTheorem](MeasureTheorem.lean) proves the relative-window argument, geometric Taylor bound, integer clearing and strict contradiction. The uniform coefficient estimate after clearing has exponent (δ−η)N² + mρN. This gives dρ/η without an additive one. The assembly uses the computed finite loss, the energy thresholds and a scaled polynomial identity for each good reduction.
+
+## Remaining mathematical inputs
+
+* Instantiate `Analysis` and the rational embedding over the reals, identify the logarithm cuts, and identify the series limit with the L-value.
+* Construct the determinant, prove its degree and Taylor identity, and derive the clearing asymptotic from the local valuation and corank estimates and prime distribution. The finite integral checks the piecewise-affine computation. Its application to the limiting prime sum remains a bridge.
+* Identify the reductions with the base determinants, prove the Frobenius factorization and obtain scales with the required relative spacing via Chebotarev.
+* Derive the uniform raw Taylor estimate from the mixed determinant and analytic energy argument. The full pairwise energy sum and adaptive interval subdivisions of the potential checker have not been replayed in Lean.
+
+These obligations are explicit inputs to the conditional argument. The finite checks alone do not establish an unconditional bound for the real L-value.

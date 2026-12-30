@@ -1,4 +1,4 @@
-import Trial28
+import Trial72
 import ArithmeticBound
 import LogTable
 
@@ -66,7 +66,7 @@ theorem tail_step (z : Rat) (hz : 0 ≤ z) (hu : 3*z ≤ 1) (n : Nat) :
 theorem finite_bounds (i : Nat) (hi : i ≤ T) :
     let z := (i:Rat)/((2*T+i:Nat):Rat)
     (tb i:Rat) ≤ U * series z 20 ∧
-    U * (series z 20 + 3*z^41) ≤ (tb i:Rat)+14 := by
+    U * (series z 20 + 3*z^41) ≤ (tb i:Rat)+16 := by
   let y := 2*T+i
   have hy : 0 < y := by unfold y T; omega
   have yp := Rat.natCast_pos.mpr hy
@@ -83,12 +83,12 @@ theorem finite_bounds (i : Nat) (hi : i ≤ T) :
     rw [Rat.natCast_mul, Rat.natCast_mul, he, Rat.pow_succ _ 40, Rat.mul_assoc _ ((y:Rat)^40)]
   have hx := pow_ratio i y yp 41
   change (tb i:Rat) ≤ U * series ((i:Rat)/y) 20 ∧
-    U * (series ((i:Rat)/y) 20 + 3*((i:Rat)/y)^41) ≤ (tb i:Rat)+14
+    U * (series ((i:Rat)/y) 20 + 3*((i:Rat)/y)^41) ≤ (tb i:Rat)+16
   change ((tb i * (M*y^41):Nat):Rat) ≤ ((U * (scaled i y 20*y*y):Nat):Rat) at hl
-  change ((U*(scaled i y 20*y*y+3*M*i^41):Nat):Rat) ≤ (((tb i+14)*(M*y^41):Nat):Rat) at hu
+  change ((U*(scaled i y 20*y*y+3*M*i^41):Nat):Rat) ≤ (((tb i+16)*(M*y^41):Nat):Rat) at hu
   rw [Rat.natCast_mul, Rat.natCast_mul, Rat.natCast_pow, Rat.natCast_mul, s] at hl
   rw [Rat.natCast_mul, Rat.natCast_add, s, Rat.natCast_mul, Rat.natCast_mul,
-      Rat.natCast_ofNat, Rat.natCast_pow, ← hx, Rat.natCast_mul, Rat.natCast_add (tb i) 14,
+      Rat.natCast_ofNat, Rat.natCast_pow, ← hx, Rat.natCast_mul, Rat.natCast_add (tb i) 16,
       Rat.natCast_ofNat, Rat.natCast_mul, Rat.natCast_pow] at hu
   constructor <;> apply Rat.le_of_mul_le_mul_right _ hpos <;> grind
 
@@ -120,11 +120,11 @@ theorem series_upper (z : Rat) (hz : 0 ≤ z) (hu : 3*z ≤ 1) (n : Nat) :
   grind
 
 /-- The cut defined by partial sums of U·2 atanh(i/(2T+i)) has
-lower endpoint at least tb[i] and upper endpoint at most tb[i]+14. -/
+lower endpoint at least tb[i] and upper endpoint at most tb[i]+16. -/
 theorem log_table_bound (i : Nat) (hi : i ≤ T) :
     let z := (i:Rat)/((2*T+i:Nat):Rat)
     (tb i:Rat) ≤ U * series z 20 ∧
-    ∀ n : Nat, U * series z n ≤ (tb i:Rat)+14 := by
+    ∀ n : Nat, U * series z n ≤ (tb i:Rat)+16 := by
   intro z
   have h := finite_bounds i hi
   refine ⟨h.1, ?_⟩
@@ -156,6 +156,9 @@ variable {R : Type} [Field R] [LE R] [LT R] [IsLinearOrder R] [LawfulOrderLT R] 
 theorem cancellation (r star f P D : R)
     (hp : 2*P = r+star) (hd : 2*f*D = star-r) :
     (2/3)*P - (2/3)*f*D = (2/3)*r := by grind
+
+theorem negative_sheet (r star P : R) (hp : 2*P = r+star) :
+    -(4/3)*P = -(2/3)*(r+star) := by grind
 
 /-- Abstract data for a symmetric energy on signed measures. -/
 structure Form (M R : Type) [Sub M] [Field R] [LE R] where
@@ -189,16 +192,36 @@ theorem coefficient_budget (n m E a b c err : R) :
     -(n*n)*E+n*(n-m)*(a+b)+n*m*c+err =
       -(n*n)*(E-a-b)+n*m*(c-a-b)+err := by grind
 
-def A : Rat := -1297/1000
-def B : Rat := -3081/1000
-def C : Rat := 1130/1000
-def Elow : Rat := (-157331827-1)/100000000
+/-- Test the signed term against V₀−S₀. The paired contributions have
+equal mass and cancel from the difference. -/
+theorem mixed (I : Form M R) [Add M] (x s d X₀ S₀ V₀ P T : M)
+    (addMass : ∀ a b, I.mass (a+b) = I.mass a + I.mass b)
+    (subAdd : V₀+T-(S₀+T) = V₀-S₀)
+    (hx : I.mass x = 1) (hs : I.mass s = 1) (hd : I.mass d = 0)
+    (hx₀ : I.mass X₀ = 89940000/100000000)
+    (hs₀ : I.mass S₀ = 89940000/100000000)
+    (hv₀ : I.mass V₀ = 89940000/100000000)
+    (hp : I.mass P = 10060000/100000000)
+    (ht : I.mass T = 10060000/100000000) :
+    (I.pair x x + I.pair s s + I.pair d d)/2 ≤
+      I.pair x (X₀+P) + I.pair s (S₀+T) + I.pair d (V₀-S₀) -
+      (I.pair (X₀+P) (X₀+P) + I.pair (S₀+T) (S₀+T) +
+        I.pair (V₀-S₀) (V₀-S₀))/2 := by
+  have h := three_measures I x s d (X₀+P) (S₀+T) (V₀+T)
+    (by rw [addMass]; grind) (by rw [addMass]; grind) hd (by rw [addMass, addMass]; grind)
+  rw [subAdd] at h
+  exact h
+
+def A : Rat := -119903000/100000000
+def B : Rat := -268602000/100000000
+def C : Rat := 91900000/100000000
+def Elow : Rat := (-115262183)/100000000
 
 theorem thresholds :
-    28*28*(Elow-A-B) = decay ∧ 28*(C-A-B) = radius := by decide +kernel
+    72*72*(Elow-A-B) = decay ∧ 72*(C-A-B) = radius := by decide +kernel
 
 theorem certified_rates (E : Rat) (he : Elow ≤ E) :
-    decay ≤ 28*28*(E-A-B) ∧ 28*(C-A-B) ≤ radius := by
+    decay ≤ 72*72*(E-A-B) ∧ 72*(C-A-B) ≤ radius := by
   rw [← thresholds.1, thresholds.2]
   grind
 end L3.Energy
@@ -228,7 +251,7 @@ theorem cast_le (e : Embedding R) (a b : Rat) (h : a ≤ b) : e.cast a ≤ e.cas
 
 omit [OrderedRing R] in
 theorem log3_lt (e : Embedding R) (x : R) (hx : SupCut e log3Sum x) :
-    x < 1098613/1000000 := by
+    x < 1098612289/1000000000 := by
   obtain ⟨q,hq,h⟩ := log3_bound
   have u := hx.2 (e.cast q) (fun n => cast_le e _ _ (h n))
   have v := e.strict hq
@@ -239,10 +262,71 @@ theorem log3_lt (e : Embedding R) (x : R) (hx : SupCut e log3Sum x) :
 open Table in
 theorem log_table_error (e : Embedding R) (i : Nat) (hi : i ≤ T) (x : R)
     (hx : SupCut e (fun n => (U:Rat)*series ((i:Rat)/((2*T+i:Nat):Rat)) n) x) :
-    0 ≤ x - e.cast (tb i) ∧ x - e.cast (tb i) ≤ 14 := by
+    0 ≤ x - e.cast (tb i) ∧ x - e.cast (tb i) ≤ 16 := by
   have h := log_table_bound i hi
   have l := Std.le_trans (cast_le e _ _ h.1) (hx.1 20)
-  have u := hx.2 (e.cast ((tb i:Rat)+14)) (fun n => cast_le e _ _ (h.2 n))
+  have u := hx.2 (e.cast ((tb i:Rat)+16)) (fun n => cast_le e _ _ (h.2 n))
   rw [e.add, e.numeral] at u
   grind
 end L3
+
+namespace L3.Table
+open Std Lean.Grind Lean.Grind.OrderedRing
+attribute [local instance] Semiring.natCast Ring.intCast
+
+def index (v e : Nat) := T*v/2^e - T
+def lg (e i : Nat) := (e*tb T + tb i)/10000000
+
+/-- Binary normalization places v/2^e in the grid cell of index i. -/
+theorem normalize (v e : Nat) (lo : 2^e ≤ v) (hi : v < 2^(e+1)) :
+    let i := index v e
+    i < T ∧ (T+i)*2^e ≤ T*v ∧ T*v < (T+i+1)*2^e := by
+  have hp : 0 < 2^e := Nat.pow_pos (by decide)
+  have l : T ≤ T*v/2^e := (Nat.le_div_iff_mul_le hp).mpr (Nat.mul_le_mul_left _ lo)
+  have u : T*v/2^e < 2*T := by
+    apply (Nat.div_lt_iff_lt_mul hp).mpr
+    rw [Nat.pow_succ] at hi
+    have := Nat.mul_lt_mul_of_pos_left hi (show 0 < T by decide)
+    rw [show 2*T*2^e = T*(2^e*2) by grind]
+    exact this
+  dsimp only [index]
+  rw [Nat.add_sub_of_le l]
+  exact ⟨by omega, Nat.div_mul_le_self _ _, (Nat.div_lt_iff_lt_mul hp).mp (by omega)⟩
+
+variable {R : Type} [Field R] [LE R] [LT R] [IsLinearOrder R] [LawfulOrderLT R] [OrderedRing R]
+
+def TableCut (emb : Embedding R) (i : Nat) (x : R) :=
+  SupCut emb (fun n => (U:Rat)*series ((i:Rat)/((2*T+i:Nat):Rat)) n) x
+
+/-- Combine table errors, mantissa loss and final integer truncation.
+The analytic input is a one-cell bound on log, in units of 10⁻¹⁵.
+The output is in units of 10⁻⁸. -/
+theorem lg_error (emb : Embedding R) (e i : Nat) (he : e ≤ 126) (hi : i ≤ T)
+    (x₂ xᵢ r : R) (h₂ : TableCut emb T x₂) (hᵢ : TableCut emb i xᵢ)
+    (cell : 0 ≤ 10000000*r - (e*x₂+xᵢ) ∧
+      10000000*r - (e*x₂+xᵢ) ≤ 1000000000000000/262144) :
+    0 ≤ r - (lg e i:R) ∧ r - (lg e i:R) < 400 := by
+  have a := log_table_error emb T (by omega) x₂ h₂
+  have b := log_table_error emb i hi xᵢ hᵢ
+  have ce : ∀ k : Nat, emb.cast k = (k:R) := by
+    intro k
+    induction k with
+    | zero => rw [Rat.natCast_ofNat, Semiring.natCast_zero, emb.numeral]
+    | succ k ih => rw [Rat.natCast_add, Rat.natCast_ofNat, Semiring.natCast_succ, emb.add, ih, emb.numeral]
+  rw [ce] at a b
+  have en := natCast_nonneg (R := R) (a := e)
+  have l := mul_le_mul_of_nonneg_left a.1 en
+  have u := mul_le_mul_of_nonneg_left a.2 en
+  have ee := natCast_le_natCast_of_le (R := R) _ _ he
+  have sl := natCast_le_natCast_of_le (R := R) _ _
+    (show 10000000*lg e i ≤ e*tb T+tb i by unfold lg; omega)
+  have su := natCast_le_natCast_of_le (R := R) _ _
+    (show e*tb T+tb i ≤ 10000000*lg e i + 9999999 by unfold lg; omega)
+  simp only [Semiring.natCast_add, Semiring.natCast_mul] at ee sl su
+  grind
+
+theorem log_difference (x y a b : R) (hx : 0 ≤ x-a ∧ x-a < 400)
+    (hy : 0 ≤ y-b ∧ y-b < 400) :
+    a-b-400 < x-y ∧ x-y < a-b+400 := by grind
+
+end L3.Table

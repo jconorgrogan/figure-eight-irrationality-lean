@@ -1,0 +1,65 @@
+=== PART 1: NUMERICAL CHECK OF MOMENT THEOREM (Section 2) ===
+  Max error over 16 direct integral moment checks: 1.2744735289059618216 E-57
+  [PASS] Moment theorem matches direct numerical integration to < 1e-30!
+
+=== PART 2: EXACT Q AUDIT OF (72, 13, 1, 5, 8) OVER ALL PRIMES p <= 500 ===
+  Exact degree of Delta_1(Y) over Q: 67
+  v_2(content) = -695 (budget 936)
+  v_3(content) = -2108 (budget 2569)
+    p=11: loss=142 <= allow=144 | actual_corank=2 >= G_p=0
+    p=13: loss=144 <= allow=144 | actual_corank=0 >= G_p=0
+    p=17: loss=142 <= allow=142 | actual_corank=2 >= G_p=2
+    p=19: loss=144 <= allow=144 | actual_corank=0 >= G_p=0
+    p=23: loss=144 <= allow=144 | actual_corank=0 >= G_p=0
+    p=29: loss=139 <= allow=139 | actual_corank=5 >= G_p=5
+    p=31: loss=139 <= allow=140 | actual_corank=4 >= G_p=4
+    p=37: loss=144 <= allow=144 | actual_corank=0 >= G_p=0
+    p=41: loss=137 <= allow=139 | actual_corank=7 >= G_p=1
+    p=43: loss=133 <= allow=135 | actual_corank=11 >= G_p=5
+    p=47: loss=133 <= allow=134 | actual_corank=11 >= G_p=5
+  [PASS] Checked all 95 primes <= 500: 0 violations, 0 denom primes > H=99!
+
+=== PART 3: HIGHER-SCALE CORANK STRESS TEST (N = 2: 144x144, ALL ACTIVE PRIMES) ===
+  N=2, p=17 (x=8.5000000000000000000000000000000000000000000000000): actual_corank=4 >= G_p=1 (margin +3)
+  N=2, p=19 (x=9.5000000000000000000000000000000000000000000000000): actual_corank=0 >= G_p=0 (margin +0)
+  N=2, p=23 (x=11.500000000000000000000000000000000000000000000000): actual_corank=0 >= G_p=0 (margin +0)
+  N=2, p=31 (x=15.500000000000000000000000000000000000000000000000): actual_corank=3 >= G_p=3 (margin +0)
+  N=2, p=41 (x=20.500000000000000000000000000000000000000000000000): actual_corank=8 >= G_p=8 (margin +0)
+  N=2, p=43 (x=21.500000000000000000000000000000000000000000000000): actual_corank=11 >= G_p=9 (margin +2)
+  N=2, p=59 (x=29.500000000000000000000000000000000000000000000000): actual_corank=10 >= G_p=10 (margin +0)
+  N=2, p=61 (x=30.500000000000000000000000000000000000000000000000): actual_corank=10 >= G_p=10 (margin +0)
+  N=2, p=83 (x=41.500000000000000000000000000000000000000000000000): actual_corank=15 >= G_p=4 (margin +11)
+  N=2, p=89 (x=44.500000000000000000000000000000000000000000000000): actual_corank=21 >= G_p=10 (margin +11)
+  N=2, p=97 (x=48.500000000000000000000000000000000000000000000000): actual_corank=21 >= G_p=10 (margin +11)
+  [PASS] N=2 (144x144): tested ALL 19 primes (p^2>H, 2p<=H+1), 9 with G_p>0: ZERO violations!
+
+=== PART 3B: SCALE N = 3 (216x216) CORANK STRESS TEST AT CRITICAL PRIMES ===
+  N=3, p=19 (x=6.3333333333333333333333333333333333333333333333333, u_h=1): actual_corank=0 >= G_p=0 (margin +0)
+  N=3, p=23 (x=7.6666666666666666666666666666666666666666666666667, u_h=1): actual_corank=3 >= G_p=3 (margin +0)
+  N=3, p=29 (x=9.6666666666666666666666666666666666666666666666667, u_h=0): actual_corank=1 >= G_p=1 (margin +0)
+  N=3, p=31 (x=10.333333333333333333333333333333333333333333333333, u_h=0): actual_corank=0 >= G_p=0 (margin +0)
+  N=3, p=47 (x=15.666666666666666666666666666666666666666666666667, u_h=0): actual_corank=5 >= G_p=5 (margin +0)
+  N=3, p=53 (x=17.666666666666666666666666666666666666666666666667, u_h=0): actual_corank=4 >= G_p=1 (margin +3)
+  N=3, p=67 (x=22.333333333333333333333333333333333333333333333333, u_h=0): actual_corank=8 >= G_p=5 (margin +3)
+  N=3, p=89 (x=29.666666666666666666666666666666666666666666666667, u_h=0): actual_corank=15 >= G_p=15 (margin +0)
+  N=3, p=101 (x=33.666666666666666666666666666666666666666666666667, u_h=0): actual_corank=0 >= G_p=0 (margin +0)
+  N=3, p=113 (x=37.666666666666666666666666666666666666666666666667, u_h=0): actual_corank=0 >= G_p=0 (margin +0)
+  N=3, p=139 (x=46.333333333333333333333333333333333333333333333333, u_h=0): actual_corank=31 >= G_p=15 (margin +16)
+  N=3, p=149 (x=49.666666666666666666666666666666666666666666666667, u_h=0): actual_corank=32 >= G_p=15 (margin +17)
+  [PASS] N=3 (216x216): ZERO violations across all critical primes!
+
+=== PART 4: INDEPENDENT CHEBOTAREV WITNESS PRIME p = 257 VERIFICATION ===
+  sigma=0: deg=67 lead=58 const=181 (0 roots in F_257)
+  sigma=1: deg=67 lead=195 const=174 (0 roots in F_257)
+  sigma=-1: deg=67 lead=126 const=81 (0 roots in F_257)
+  deg(G) = 201
+  gcd(G, G') = 1 | gcd(G, Y^257 - Y) = 1
+  Exact irreducible factor degrees: [2, 4, 6, 7, 8, 8, 9, 9, 12, 13, 16, 17, 19, 29, 42]
+  [PASS] Independent p=257 witness matches EVERY claimed invariant verbatim!
+
+=== PART 5: DIRECT VERIFICATION OF FROBENIUS FACTORIZATION (Section 4) ===
+  Design (4,1,1,1,1) at prime scale p=11 (eps=-1): EXACT MATCH with constant c_p=1 across 6 points!
+  Design (4,1,1,1,1) at prime scale p=13 (eps=1): EXACT MATCH with constant c_p=1 across 10 points!
+  [PASS] Frobenius factorization formula in Section 4 verified directly for BOTH inert & split primes!
+
+ALL PARI/GP INDEPENDENT CHECKS PASSED!

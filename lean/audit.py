@@ -1,25 +1,48 @@
-"""Emit an explicit #print axioms command for every named project theorem."""
+"""Regenerate the theorem inventory or verify a saved Lean audit."""
 from pathlib import Path
 import re
-files=sorted(p for p in Path('.').glob('*.lean') if p.stem not in {'AxiomAudit'})
-audit=['import L2Chi3','']
-manifest=[]
-for p in files:
-    ns=''
-    names=[]
-    lines=p.read_text().splitlines()
+import sys
+from collections import Counter
+
+files = sorted(p for p in Path('.').glob('*.lean') if p.stem != 'AxiomAudit')
+names, sections = [], []
+total = 0
+for path in files:
+    lines = path.read_text().splitlines()
+    local = []
+    ns = ''
     for line in lines:
-        m=re.match(r'^namespace (\S+)',line)
-        if m: ns=m[1]
-        m=re.match(r'^theorem (\S+)',line)
-        if m:
-            name=ns+'.'+m[1]
-            audit.append('#print axioms '+name)
-            names.append(name)
-    manifest.append((p.name,len(lines),names))
-Path('AxiomAudit.lean').write_text('\n'.join(audit)+'\n')
-Path('THEOREMS.md').write_text('# Kernel audit inventory\n\n'+
-  ''.join('## '+p+'\n\n'+str(n)+' lines, '+str(len(names))+' theorems\n\n'+
-  ''.join('- `'+name+'`\n' for name in names)+'\n' for p,n,names in manifest)
-  +f'## AxiomAudit.lean\n\n{len(audit)} lines, {len(audit)-2} checks\n')
-print(len(audit)-2, 'theorems')
+        if m := re.match(r'^namespace (\S+)', line):
+            ns = m[1]
+        if m := re.match(r'^theorem (\S+)', line):
+            local.append(ns + '.' + m[1])
+    names.extend(local)
+    total += len(lines)
+    sections.append(f'## [{path}]({path})\n\n{len(lines):,} lines, {len(local)} theorems\n\n'
+                    + ''.join(f'- `{name}`\n' for name in local))
+audit = 'import L2Chi3\n\n' + ''.join(f'#print axioms {n}\n' for n in names)
+checks = len(names)
+total += checks + 2
+sections.append(f'## [AxiomAudit.lean](AxiomAudit.lean)\n\n{checks+2} lines, {checks} checks\n')
+inventory = (f'# Kernel audit inventory\n\n{len(files)+1} Lean files, {total:,} lines, '
+             f'{checks} named theorems. See [the audit output](axioms.txt).\n\n'
+             + '\n'.join(sections))
+if sys.argv[1:] == ['--check']:
+    if Path('AxiomAudit.lean').read_text() != audit or Path('THEOREMS.md').read_text() != inventory:
+        sys.exit('Stale inventory')
+    kinds = ['does not depend on any axioms', 'depends on axioms: [propext]',
+             'depends on axioms: [propext, Classical.choice, Quot.sound]']
+    lines = Path('axioms.txt').read_text().splitlines()
+    if len(lines) != checks or len(set(names)) != checks:
+        sys.exit('Incorrect audit count')
+    counts = Counter()
+    for name, line in zip(names, lines):
+        if line not in [f"\'{name}\' {kind}" for kind in kinds]:
+            sys.exit(f'Unexpected result for {name} — {line}')
+        counts[line.split("' ", 1)[1]] += 1
+    for kind in kinds:
+        print(counts[kind], kind)
+else:
+    Path('AxiomAudit.lean').write_text(audit)
+    Path('THEOREMS.md').write_text(inventory)
+print(total, 'lines,', checks, 'theorems')
